@@ -51,6 +51,20 @@ const params=new URLSearchParams(location.search);let group=params.get('group')=
 const article=()=>{const [title,summary,body]=articles[group][id];return banner(title)+`<section class="section article-detail"><div class="container article-inner"><p class="demo-note">${T.sampleNotice}</p><img src="${images[group][id]}" alt=""><p class="article-lead">${summary}</p><p>${body}</p><a class="text-link" href="${url('blog-'+group)}">${T.back}</a></div></section>`};
 const pages={index:hero+aboutBlock+servicesBlock+vision+video+initiatives+blogSection('patients')+blogSection('doctors'),about:banner(T.about)+aboutBlock+vision+mission+initiatives,services:banner(T.services)+servicesBlock+details+mission,blog:banner(T.blog)+categories,'blog-patients':banner(T.patient)+`<section class="section blog-section"><div class="container"><p>${T.patientIntro}</p><p class="demo-note">${T.sampleNotice}</p>${articleCards('patients')}</div></section>`,'blog-doctors':banner(T.doctor)+`<section class="section blog-section"><div class="container"><p>${T.doctorIntro}</p><p class="demo-note">${T.sampleNotice}</p>${articleCards('doctors')}</div></section>`,article:article(),contact:banner(T.contact)+contact};
 document.getElementById('app').innerHTML=header+drawer+`<main>${pages[page]||pages.index}</main>`+footer;
+// Keep each repeated group at least as wide as the viewport, even on wide screens.
+const ticker=document.querySelector('.marquee-track');
+if(ticker){
+ const [first,second]=ticker.querySelectorAll('.marquee-group');
+ const fillTicker=()=>{
+  const item=first.firstElementChild;
+  while(first.scrollWidth < ticker.parentElement.clientWidth && first.children.length < 200) first.appendChild(item.cloneNode(true));
+  second.innerHTML=first.innerHTML;
+ };
+ fillTicker();
+ if(document.fonts?.ready)document.fonts.ready.then(fillTicker);
+ window.addEventListener('resize',fillTicker,{passive:true});
+}
+
 document.querySelector('meta[name=description]').content=T.footer;
 document.title=({index:T.home,about:T.about,services:T.services,blog:T.blog,'blog-patients':T.patient,'blog-doctors':T.doctor,article:articles[group][id][0],contact:T.contact}[page]||T.home)+' | ALePH';
 if(location.hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView());
